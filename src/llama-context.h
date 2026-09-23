@@ -14,6 +14,7 @@
 
 #include <array>
 #include <map>
+#include <memory>
 #include <vector>
 
 struct llama_model;
@@ -470,6 +471,17 @@ private:
 
     // training
     ggml_opt_context_t opt_ctx = nullptr;
+
+    // retro delta: the optimizer's batch and scratch buffers are kept between steps instead of being reallocated for each one
+    // (upstream's llama_batch_ext replaced llama_batch, hence the unique_ptr)
+    std::unique_ptr<llama_batch_ext> opt_batch;
+    uint32_t opt_batch_capacity = 0;
+    std::vector<llama_token> opt_tokens;
+    std::vector<llama_token> opt_labels_sparse;
+    std::vector<uint8_t> opt_compute_meta;
+
+    void * opt_label_storage = nullptr;
+    std::vector<size_t> opt_active_label_offsets;
 
     ggml_threadpool_t threadpool       = nullptr;
     ggml_threadpool_t threadpool_batch = nullptr;
