@@ -1066,3 +1066,9 @@ bool llm_arch_supports_sm_tensor(const llm_arch & arch);
 bool llm_arch_supports_rs_rollback(const llm_arch & arch);
 bool llm_arch_supports_mixed_batch(const llm_arch & arch);
 bool llm_arch_mmid_down_bf16(const llm_arch & arch);
+
+// retro delta: whether this architecture's graph accepts an ubatch that mixes
+// several sequences (ubatch.equal_seqs() == false). See the definition in
+// llama-arch.cpp for what makes the answer true, and llama_context::
+// packed_seq_supported() for what keeps it honest.
+bool llm_arch_supports_unequal_seqs(const llm_arch & arch);
