@@ -37,6 +37,10 @@ endfunction()
 
 ggml_add_backend_library(ggml-vulkan
                          ggml-vulkan.cpp
+                         # retro delta: the only unit that sees the RIR
+                         # shader descriptors
+                         ggml-vulkan-rir.cpp
+                         ggml-vulkan-rir.h
                          ../../include/ggml-vulkan.h
                          ggml-vulkan-types.h
                          ggml-vulkan-push-constants.h
@@ -136,6 +140,9 @@ set (_ggml_vk_host_suffix $<IF:$<STREQUAL:${CMAKE_HOST_SYSTEM_NAME},Windows>,.ex
 set (_ggml_vk_genshaders_dir "${CMAKE_BINARY_DIR}/$<CONFIG>")
 set (_ggml_vk_genshaders_cmd "${_ggml_vk_genshaders_dir}/vulkan-shaders-gen${_ggml_vk_host_suffix}")
 set (_ggml_vk_header     "${CMAKE_CURRENT_BINARY_DIR}/ggml-vulkan-shaders.hpp")
+# retro delta: the RIR shaders declare themselves apart, so adding a
+# generated kernel leaves ggml-vulkan.cpp untouched
+set (_ggml_vk_rir_header "${CMAKE_CURRENT_BINARY_DIR}/ggml-vulkan-rir-shaders.hpp")
 set (_ggml_vk_input_dir  "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders")
 
 file(GLOB _ggml_vk_shader_files CONFIGURE_DEPENDS "${_ggml_vk_input_dir}/*.comp")
@@ -152,8 +159,8 @@ file(GLOB _ggml_vk_shaders_gen_sources
 
 set(variants "${CMAKE_CURRENT_BINARY_DIR}/ggml-vulkan-shader-variants.cpp")
 add_custom_command(
-    OUTPUT ${_ggml_vk_header} ${variants}
-    COMMAND ${_ggml_vk_genshaders_cmd} ${_ggml_vk_header} ${variants}
+    OUTPUT ${_ggml_vk_header} ${_ggml_vk_rir_header} ${variants}
+    COMMAND ${_ggml_vk_genshaders_cmd} ${_ggml_vk_header} ${variants} ${_ggml_vk_rir_header}
     DEPENDS ${_ggml_vk_shaders_gen_sources} vulkan-shaders-gen
     COMMENT "Generate Vulkan shader variant definitions"
     VERBATIM)
@@ -168,9 +175,9 @@ add_custom_command(
     COMMENT "Embed Vulkan shader sources"
     VERBATIM)
 
-target_sources(ggml-vulkan PRIVATE ${_ggml_vk_header} ${variants})
+target_sources(ggml-vulkan PRIVATE ${_ggml_vk_header} ${_ggml_vk_rir_header} ${variants})
 target_include_directories(ggml-vulkan PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-source_group("Generated Vulkan shaders" FILES ${_ggml_vk_header} ${variants} ${sources})
+source_group("Generated Vulkan shaders" FILES ${_ggml_vk_header} ${_ggml_vk_rir_header} ${variants} ${sources})
 
 if (GGML_VULKAN_SHADERC_SHARED)
     # A shared library exports only ggml_vk_compile_shader_variant, so the Shaderc, glslang and SPIRV-Tools symbols cannot clash with other copies in a static link.

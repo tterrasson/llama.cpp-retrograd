@@ -108,6 +108,13 @@ typedef struct VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT {
 #include "ggml-impl.h"
 #include "ggml-backend-impl.h"
 #include "ggml-retro-quant.h"
+#include "ggml-rir/ggml-rir.h"  // retro delta: RIR AOT variants
+// retro delta: the RIR shader blobs are resolved by name in their own unit, and
+// the constant-buffer capacity is a stable number in ggml-rir.h. Neither the
+// generated shader header nor the generated params header is included here, so
+// adding a RIR kernel does not recompile this 20 000-line unit.
+#include "ggml-vulkan-rir.h"
+
 #include "ggml-vulkan-shaders.hpp"
 
 #if !defined(VK_KHR_shader_bfloat16)
@@ -1039,9 +1046,13 @@ struct vk_device_struct {
     std::array<vk_pipeline, 3> pipeline_rms_norm_mul_rope_f32_f16;
     std::array<vk_pipeline, 3> pipeline_rms_norm_mul_rope_bf16_bf16;
     std::array<vk_pipeline, 3> pipeline_rms_norm_mul_rope_bf16_f16;
-    vk_pipeline pipeline_rms_norm_back_f32;
     vk_pipeline pipeline_l2_norm_f32;
-    vk_pipeline pipeline_l2_norm_back_f32; // retro delta
+    // retro delta: RIR-generated variants, one pipeline object per *artifact*
+    // — they are distinct SPIR-V modules — keyed by the name the registry
+    // publishes. A map rather than a member per kernel: nothing in this unit
+    // names a generated kernel, so adding one is a registry row and a
+    // shader file, nothing here.
+    std::map<std::string, vk_pipeline> pipeline_rir;
 
     // [src/dst 0=fp32,1=fp16,2=bf16]
     vk_pipeline pipeline_unary[GGML_UNARY_OP_COUNT][3];
