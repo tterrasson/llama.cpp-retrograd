@@ -56,6 +56,7 @@ size_t ggml_metal_op_top_k_extra(const struct ggml_tensor * op);
 
 size_t ggml_metal_op_conv_2d_extra_tmp(const struct ggml_tensor * op);
 
+size_t ggml_metal_op_gated_delta_net_back_extra_tmp(const struct ggml_tensor * op); // retro delta
 int ggml_metal_op_concat            (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_repeat            (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_acc               (ggml_metal_op_t ctx, int idx);
@@ -77,6 +78,7 @@ int ggml_metal_op_ssm_conv_back     (ggml_metal_op_t ctx, int idx); // retro del
 int ggml_metal_op_ssm_scan_back     (ggml_metal_op_t ctx, int idx); // retro delta
 int ggml_metal_op_rwkv              (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_gated_delta_net   (ggml_metal_op_t ctx, int idx);
+int ggml_metal_op_gated_delta_net_back(ggml_metal_op_t ctx, int idx); // retro delta
 int ggml_metal_op_solve_tri         (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_set               (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_cpy               (ggml_metal_op_t ctx, int idx);
@@ -117,6 +119,7 @@ int ggml_metal_op_tri               (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_opt_step_adamw    (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_opt_step_sgd      (ggml_metal_op_t ctx, int idx);
 int ggml_metal_op_rms_norm_back     (ggml_metal_op_t ctx, int idx); // retro delta
+int ggml_metal_op_l2_norm_back      (ggml_metal_op_t ctx, int idx); // retro delta
 int ggml_metal_op_out_prod          (ggml_metal_op_t ctx, int idx); // retro delta
 int ggml_metal_op_repeat_back       (ggml_metal_op_t ctx, int idx); // retro delta
 int ggml_metal_op_fused_sparse_ce   (ggml_metal_op_t ctx, int idx); // retro delta

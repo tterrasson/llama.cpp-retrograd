@@ -1040,6 +1040,7 @@ struct vk_device_struct {
     std::array<vk_pipeline, 3> pipeline_rms_norm_mul_rope_bf16_f16;
     vk_pipeline pipeline_rms_norm_back_f32;
     vk_pipeline pipeline_l2_norm_f32;
+    vk_pipeline pipeline_l2_norm_back_f32; // retro delta
 
     // [src/dst 0=fp32,1=fp16,2=bf16]
     vk_pipeline pipeline_unary[GGML_UNARY_OP_COUNT][3];
@@ -1132,6 +1133,9 @@ struct vk_device_struct {
     vk_pipeline pipeline_gated_delta_net_cm[2];
     vk_pipeline pipeline_gated_delta_net_cm_v32[2];
     vk_pipeline pipeline_gated_delta_net_cm_v128[2];
+    // retro delta: analytic backward for GATED_DELTA_NET.
+    vk_pipeline pipeline_gated_delta_net_back_f32;
+    vk_pipeline pipeline_gated_delta_net_back_chunked_f32;
     vk_pipeline pipeline_ssm_scan_f32_d64; // retro delta: kept alongside upstream's d96, the fork's scan-backward dispatch uses the d64 pipeline
     vk_pipeline pipeline_ssm_scan_f32_d96;
     vk_pipeline pipeline_ssm_scan_f32_d128;
