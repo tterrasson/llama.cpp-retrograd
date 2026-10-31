@@ -3377,6 +3377,10 @@ uint32_t llama_context::graph_max_nodes() const {
     if (cparams.moe_cache_size > 0) {
         res += 32u*model.hparams.n_layer_all;
     }
+    // retro delta: the routed LoRA delta and the per-row masks of the context's LoRA set
+    if (lora_rows) {
+        res += lora_rows->get_n_nodes() + 4u*model.n_tensors();
+    }
 
     // a quantized KV cache may rotate Q and K (K cache) and V and the attention output (V cache) of each layer,
     // 3 nodes per rotation plus the rotation matrices, which the per-tensor estimate above does not cover for
@@ -3594,6 +3598,9 @@ llm_graph_params llama_context::graph_params(
         /*.n_outputs   =*/ n_outputs,
         /*.cb          =*/ graph_get_cb(),
         /*.res         =*/ res,
+        // retro delta: per-row LoRA selection
+        /*.lora_rows   =*/ lora_rows.get(),
+        /*.lora_routes =*/ lora_rows ? &lora_routes : nullptr,
     };
 }
 
