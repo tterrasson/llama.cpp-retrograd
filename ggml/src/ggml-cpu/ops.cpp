@@ -10862,6 +10862,10 @@ void ggml_compute_forward_unary(
             {
                 ggml_compute_forward_softplus(params, dst);
             } break;
+        case GGML_UNARY_OP_ERF: // retro delta: retro-ops.cpp
+            {
+                ggml_compute_forward_erf(params, dst);
+            } break;
         default:
             {
                 GGML_ABORT("fatal error");
