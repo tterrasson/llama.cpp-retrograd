@@ -4,6 +4,8 @@
 
 #include <map>
 #include <memory>
+
+struct llama_moe_cache_stats; // retro delta: telemetry output declared in llama.h
 #include <vector>
 
 struct llama_model;
@@ -122,6 +124,9 @@ public:
     void build_borrow(const llm_graph_context & g, bool decoder) const;
 
     llama_test_moe_cache_borrow_info borrow_info(ggml_backend_dev_t dev) const;
+
+    // retro delta: read-only counters and per-group slot layout, for llama_moe_cache_stats
+    void stats(struct llama_moe_cache_stats & out) const;
 
 private:
     struct impl;
